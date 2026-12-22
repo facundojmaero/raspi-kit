@@ -21,6 +21,7 @@ from .errors import AppError, Unavailable
 # The release tag baked in at build time (Dockerfile ARG); "dev" outside an image.
 APP_VERSION = os.environ.get("APP_VERSION", "dev")
 MAX_POST = 512 * 1024  # Bytes.
+UI = Path(__file__).with_name("ui")  # The shared pieces: kit/... templates and /assets/kit files.
 # Inline styles carry colours and chart sizes; scripts only run from the app's own files.
 POLICY = {
     "default-src": "'self'",
@@ -46,8 +47,9 @@ ErrorAnswer = Callable[[Request, int, str, list[str]], Response | None]
 
 
 def look_templates(root: Path, **options) -> Jinja2Templates:
-    """The app's templates, plus /look: the theme picked for this app on the Settings page."""
-    templates = Jinja2Templates([root / "templates", "/look"], **options)
+    """The app's templates, the shared pieces (kit/...), and /look: the theme picked for this app on
+    the Settings page."""
+    templates = Jinja2Templates([root / "templates", UI / "templates", "/look"], **options)
     templates.env.globals["version"] = APP_VERSION
     return templates
 
@@ -131,6 +133,7 @@ def create_app(
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.identity, app.state.templates = identity, templates
     app.state.texts = {key: text.format(app=name) for key, text in (TEXTS | texts).items()}
+    app.mount("/assets/kit", StaticFiles(directory=UI / "static"), name="kit")
     app.mount("/assets", StaticFiles(directory=root / "static"), name="assets")
     security = "; ".join(f"{key} {value}" for key, value in (POLICY | policy).items())
 

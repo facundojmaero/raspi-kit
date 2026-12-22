@@ -46,6 +46,7 @@ class ConventionsTest(unittest.TestCase):
             "from .db.repositories import Notes\n@router.get('/')\ndef home():\n"
             + "    pass\n" * LONGEST_ROUTE
         )
+        (folder / "home.html").write_text('<button onclick="go()">Go</button>')
 
         class CarelessTest(Conventions, unittest.TestCase):
             pass
@@ -56,4 +57,4 @@ class ConventionsTest(unittest.TestCase):
         for name in names:
             with self.subTest(name):
                 self.assertFalse(CarelessTest(name).run().wasSuccessful())
-        self.assertEqual(len(names), 8)
+        self.assertEqual(len(names), 9)

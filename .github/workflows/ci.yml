@@ -20,11 +20,26 @@ jobs:
           docker run --rm -v "$PWD:/kit:ro" -w /kit python:3.13-slim sh -c \
             'pip install -q "raspi-kit[db,test] @ file:///kit/kit.tar.gz" && python -m unittest discover -s tests -t .'
 
+  # The shared pieces in real browsers: the image above has none. WebKit is the iPhone's.
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install the kit, Playwright and its browsers
+        run: |
+          pip install -e ".[db,test,browser]"
+          python -m playwright install --with-deps chromium webkit
+      - name: Run the browser tests
+        run: python -m unittest tests.test_ui -v
+
   # After a merge to main passes the tests, tag it and publish a GitHub release. Renovate then
   # offers it to each app. The bump comes from a label on the merged pull request:
   # release:major, release:minor, release:skip (no release), otherwise a patch.
   release:
-    needs: test
+    needs: [test, browser]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:

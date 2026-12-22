@@ -1,0 +1,32 @@
+/* The pieces that every app shares. The colours are the app's: the eight names that its theme
+   sets, such as --surface, --text and --accent. */
+
+/* Bottom sheet: it slides up over a dimmed page, which stays put behind it. */
+body:has(dialog[open]) { overflow: hidden; } /* Not enough on iOS: see the drags in kit.js. */
+.sheet {
+  inset: auto 0 0; width: 100%; max-width: 640px; max-height: 88dvh; margin: 0 auto;
+  padding: 0; border: 0; border-radius: 20px 20px 0 0;
+  background: var(--surface); color: var(--text); box-shadow: 0 -8px 30px rgb(0 0 0 / 20%);
+  text-shadow: none; /* A theme with art behind the page gives its words a halo. */
+}
+.sheet[open] { display: flex; flex-direction: column; animation: sheet-in .5s cubic-bezier(.32, .72, 0, 1); }
+.sheet::backdrop { background: rgb(0 0 0 / 40%); opacity: var(--shade, 1); animation: shade-in .5s cubic-bezier(.32, .72, 0, 1); }
+@keyframes sheet-in { from { translate: 0 100%; } }
+@keyframes shade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sheet[open], .sheet::backdrop { animation: none; } }
+/* The handle: pull it down to close the sheet. */
+.sheet::before { content: ""; flex: none; width: 36px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--muted); opacity: .45; }
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 16px 8px; }
+.sheet-head h2 { margin: 0; font-size: 1.15rem; line-height: 1.2; letter-spacing: -.02em; outline: none; }
+.sheet-head p { margin: 2px 0 0; color: var(--muted); }
+.sheet-head p:empty { display: none; }
+.sheet-close {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 50%; background: var(--pale); color: var(--muted); cursor: pointer;
+}
+.sheet-close:active { opacity: .6; }
+.sheet-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+/* The part that scrolls, and the one below it that stays. */
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 12px; }
+.sheet-body:last-child { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.sheet-foot { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }

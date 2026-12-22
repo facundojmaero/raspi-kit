@@ -16,6 +16,10 @@ dependencies = [
 [project.optional-dependencies]
 db = ["SQLAlchemy==2.1.10"]
 test = ["httpx2==2.18.1"]  # FastAPI's test client needs it.
+browser = ["playwright==1.66.1"]  # For tests in a real browser, which it installs apart.
+
+[tool.setuptools.package-data]
+raspi_kit = ["ui/**/*"]
 
 [build-system]
 requires = ["setuptools==84.2.1"]

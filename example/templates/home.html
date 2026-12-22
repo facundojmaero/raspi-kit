@@ -1,10 +1,14 @@
 {% extends "base.html" %}
+{% from "kit/sheet.html" import bottom_sheet %}
 {% block content %}
 <h1>Notes</h1>
-<form method="post" action="/notes">
-  <label>New note <input name="text" required></label>
+<button data-opens="new-note" aria-haspopup="dialog">New note</button>
+{% call bottom_sheet("new-note", "New note") %}
+<form class="sheet-body" method="post" action="/notes">
+  <label>Text <input name="text" required></label>
   <button>Add</button>
 </form>
+{% endcall %}
 <ul>
   {% for note in notes %}
   <li>

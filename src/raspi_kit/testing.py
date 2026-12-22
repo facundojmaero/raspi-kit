@@ -92,6 +92,13 @@ class Conventions:
                 self.assertEqual(answer.status_code, status)
                 self.assertIn("<html", answer.text)
 
+    def test_scripts_are_files(self):
+        """The browser refuses any other, and says so only in its console. Data in JSON may stay."""
+        inline = r"<script(?![^>]*( src=|application/json))|\son[a-z]+="
+        for page in Path(self.folder).rglob("*.html"):
+            with self.subTest(page.name):
+                self.assertNotRegex(page.read_text(), inline)
+
     def test_health_says_the_version(self):
         self.assertIn("version", self.visit("GET", "/health").json())
 
