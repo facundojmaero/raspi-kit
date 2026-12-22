@@ -67,7 +67,7 @@ A row that opens in place is `<details><summary class="list-row">…</summary><p
 
 **Badge.** `<span class="badge">Failed</span>`, only for the exception. `badge warn` is amber.
 
-**Show more.** The rest of a long list, with no script: `<details class="more"><summary>Show more</summary>…</details>`.
+**Show more.** The rest of a long list, with no script: `<details class="more"><summary>Show more</summary>…</details>`. As the last child of a `list`, rows can go right inside it.
 
 **Segmented.** Two to four views, one picked: `<div class="segmented">` around buttons (`aria-pressed`), links (`aria-current`) or labels with a radio inside. Keep the picked view in the address.
 

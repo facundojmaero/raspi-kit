@@ -39,7 +39,7 @@ h2, .card-title { font-size: 1.05rem; line-height: 1.25; letter-spacing: -.01em;
 /* List: rows split by hairlines inside one card. A row that opens something is a link or a button,
    all of it, and gets an arrow by itself. */
 .list { padding: 0; overflow: hidden; list-style: none; }
-.list > :not(:first-child) { border-top: 1px solid var(--line); }
+.list > :not(:first-child), .list > .more > :not(summary, summary + *) { border-top: 1px solid var(--line); }
 .list-row {
   display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 52px; margin: 0; padding: 10px 16px;
   border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none;
