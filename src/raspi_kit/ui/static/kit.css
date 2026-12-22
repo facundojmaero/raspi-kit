@@ -26,7 +26,7 @@ h2, .card-title { font-size: 1.05rem; line-height: 1.25; letter-spacing: -.01em;
 }
 .button.quiet { border-color: var(--line); background: var(--pale); color: var(--accent); }
 .button.danger { background: var(--red); color: var(--surface); } /* It deletes. */
-.button.quiet.danger { background: var(--pale); color: var(--red); } /* It asks first. */
+.button.quiet.danger { background: var(--pale); color: var(--red); } /* It asks first, or is easy to undo. */
 .button.small { min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: .9rem; }
 .button.wide { width: 100%; }
 .button:active { opacity: .6; }

@@ -61,7 +61,7 @@ The pieces wear the app's colours. It sets these eight: `--background`, `--surfa
 | --- | --- |
 | `quiet` | Everything else |
 | `danger` | What deletes |
-| `quiet danger` | What asks before it deletes |
+| `quiet danger` | What asks before it deletes, or is easy to undo |
 | `small`, `wide` | Its size |
 
 **Bottom sheet.** It slides up over the page. Its cross, a tap outside it, Escape and a pull down close it, and so does any button inside with `data-close`.
