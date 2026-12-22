@@ -1,0 +1,10 @@
+{# A round "i" that opens a short explanation on a tap, for what helps but isn't needed on the page.
+   The browser opens it and closes it with a tap anywhere else; no script.
+
+     {% from "kit/info.html" import info %}
+     <h2>Average {% call info("average", "About the average") %}Only finished months.{% endcall %}</h2>
+
+   Beside a title or in a <div>, never inside a <p>: the browser would cut that in two. #}
+{% macro info(id, label) -%}
+<button class="info" type="button" popovertarget="{{ id }}-info" aria-label="{{ label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg></button><div class="info-text" id="{{ id }}-info" popover>{{ caller() }}</div>
+{%- endmacro %}

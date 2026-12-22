@@ -8,12 +8,16 @@
 h1, h2, .card-title { margin: 0; font-weight: 700; }
 h1 { font-size: 1.8rem; line-height: 1.2; letter-spacing: -.02em; }
 h2, .card-title { font-size: 1.05rem; line-height: 1.25; letter-spacing: -.01em; }
+/* The name of a group of cards or rows, right above it. */
+.section { margin: 24px 4px 6px; color: var(--muted); font-size: .9rem; font-weight: 650; letter-spacing: 0; }
 
 .card {
   display: block; box-sizing: border-box; margin: 0; padding: 16px;
   border: 1px solid var(--line); border-radius: 16px;
   background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 16px rgb(0 0 0 / 4%);
 }
+
+.button, .badge { --red: var(--danger, light-dark(#b4432f, #f08a75)); } /* An app can name its own red. */
 
 /* Button, or a link that looks like one. A plain one is the main thing to do on the page. */
 .button {
@@ -22,15 +26,123 @@ h2, .card-title { font-size: 1.05rem; line-height: 1.25; letter-spacing: -.01em;
   border: 1px solid transparent; border-radius: 12px;
   background: var(--accent); color: var(--accent-ink);
   font: inherit; font-weight: 650; text-align: center; text-decoration: none; cursor: pointer;
-  --red: var(--danger, light-dark(#b4432f, #f08a75)); /* An app can name its own red. */
 }
-.button.quiet { border-color: var(--line); background: var(--pale); color: var(--accent); }
+/* No line around it: on a card that would be a box in a box. The tint shows on the page too. */
+.button.quiet { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
 .button.danger { background: var(--red); color: var(--surface); } /* It deletes. */
-.button.quiet.danger { background: var(--pale); color: var(--red); } /* It asks first, or is easy to undo. */
+.button.quiet.danger { background: color-mix(in srgb, var(--red) 12%, var(--surface)); color: var(--red); } /* It asks first, or is easy to undo. */
 .button.small { min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: .9rem; }
 .button.wide { width: 100%; }
 .button:active { opacity: .6; }
 .button:disabled { opacity: .5; cursor: default; }
+
+/* List: rows split by hairlines inside one card. A row that opens something is a link or a button,
+   all of it, and gets an arrow by itself. */
+.list { padding: 0; overflow: hidden; list-style: none; }
+.list > :not(:first-child), .list > .more > :not(summary, summary + *) { border-top: 1px solid var(--line); }
+.list-row {
+  display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 52px; margin: 0; padding: 10px 16px;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none;
+}
+.list-row .name { flex: 1; min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
+.list-row .name small:not(.fact-row) { display: block; }
+.list-row .name small { color: var(--muted); font-size: .9rem; font-weight: 400; }
+.list-row .detail { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+:is(a, button, summary).list-row { cursor: pointer; }
+:is(a, button, summary).list-row::after { content: "›" / ""; color: var(--muted); font-size: 1.4rem; line-height: 1; }
+:is(a, button, summary).list-row:active { opacity: .6; }
+/* A row that opens in place: <details> with the row as its summary. The arrow turns. */
+summary.list-row::-webkit-details-marker { display: none; }
+details[open] > summary.list-row::after { rotate: 90deg; }
+.list details:not(.more) > :not(summary) { margin: 0; padding: 0 16px 14px; }
+
+/* Badge: only for the exception that must be noticed. */
+.badge.warn { --red: light-dark(#8a5a00, #f0c060); } /* Amber: look at it, nothing broke. */
+.badge { flex: none; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--red) 12%, var(--surface)); color: var(--red); font-size: .8rem; font-weight: 650; }
+
+/* The rest of a long list, behind a "Show more" that goes away once tapped. */
+.more > summary {
+  display: flex; align-items: center; justify-content: center; min-height: 44px;
+  color: var(--accent); font-weight: 650; cursor: pointer;
+}
+.more > summary::-webkit-details-marker { display: none; }
+.more[open] > summary { display: none; }
+
+/* Segmented: two to four views or values, one picked. Buttons (aria-pressed), links (aria-current)
+   or labels around a radio. */
+.segmented { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.segmented > * {
+  flex: 1; display: grid; place-items: center; box-sizing: border-box; min-height: 40px; margin: 0; padding: 0 8px;
+  border: 0; border-radius: 9px; background: none; color: var(--muted);
+  font: inherit; font-weight: 650; text-align: center; text-decoration: none; cursor: pointer;
+}
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented > :is([aria-pressed="true"], [aria-current]:not([aria-current="false"]), :has(:checked)) {
+  background: light-dark(var(--surface), color-mix(in srgb, var(--text) 22%, var(--surface)));
+  color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+}
+.segmented > :has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Chips: short choices in a row, one or several picked. A link (aria-current), a button
+   (aria-pressed), or a label around a radio or checkbox. .scroll keeps them on one line. */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chips.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.chip {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; min-height: 44px; margin: 0; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--text);
+  font: inherit; font-size: .95rem; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip:is([aria-pressed="true"], [aria-current]:not([aria-current="false"]), :has(:checked)) { border-color: transparent; background: var(--accent); color: var(--accent-ink); }
+.chip:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip:active { opacity: .6; }
+
+/* Field: a label over what you fill in, and an .error below it when something is wrong. */
+.field { display: grid; gap: 6px; min-width: 0; font-weight: 650; }
+.field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text);
+  font: inherit; font-size: max(16px, 1em); font-weight: 400; /* Under 16px iOS zooms in. */
+}
+.field .error { color: var(--danger, light-dark(#b4432f, #f08a75)); font-size: .9rem; font-weight: 400; }
+
+/* The top of a page: its title, and at most one action beside it. */
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.page-head h1 { min-width: 0; overflow-wrap: anywhere; }
+.page-head > :not(h1) { flex: none; }
+
+/* Short facts side by side, with a gap where a dot would go. */
+.fact-row { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+
+/* Tab bar: the app's main pages, within thumb reach and above the iPhone's bottom strip. */
+.tabbar {
+  position: fixed; inset: auto 0 0; z-index: 10; view-transition-name: tabbar;
+  display: flex; justify-content: center; gap: 8px;
+  padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.tabbar a {
+  flex: 0 1 140px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; padding-top: 4px;
+  color: var(--muted); font-size: .75rem; font-weight: 650; text-decoration: none;
+}
+.tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.tabbar a[aria-current="page"] { color: var(--accent); }
+.tabbar a:active { opacity: .6; }
+
+/* Info: a round "i" that opens a short text. 44px to touch, without making its line any taller. */
+.info { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -12px; padding: 0; border: 0; background: none; color: var(--muted); vertical-align: middle; cursor: pointer; }
+.info svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.info-text {
+  box-sizing: border-box; width: max-content; max-width: min(320px, 100vw - 32px); max-height: 80dvh; overflow: auto; padding: 16px;
+  border: 0; border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: 0 8px 30px rgb(0 0 0 / 25%);
+  font-size: 1rem; font-weight: 400; line-height: 1.45; letter-spacing: 0; text-align: left; text-shadow: none;
+}
+.info-text::backdrop { background: rgb(0 0 0 / 25%); }
+
+/* The end of every page: the way to Settings, and the version. */
+.page-foot { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 32px 0 0; color: var(--muted); font-size: .8rem; }
+.page-foot a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
 
 /* Bottom sheet: it slides up over a dimmed page, which stays put behind it. */
 body:has(dialog[open]) { overflow: hidden; } /* Not enough on iOS: see the drags in kit.js. */

@@ -1,0 +1,7 @@
+{# The end of every page: the way to the Settings that all apps share, and the app's version.
+
+     {% from "kit/foot.html" import page_foot %}
+     {{ page_foot("Swiper", version) }} #}
+{% macro page_foot(name, version, settings="Settings") %}
+<p class="page-foot"><a href="/ui/">{{ settings }}</a><span>{{ name }} {{ version }}</span></p>
+{% endmacro %}

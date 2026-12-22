@@ -1,3 +1,4 @@
+{% from "kit/foot.html" import page_foot %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -11,7 +12,7 @@
 <body>
 <main>
   {% block content %}{% endblock %}
-  <p>Notes {{ version }}</p>
+  {{ page_foot("Notes", version) }}
 </main>
 </body>
 </html>
