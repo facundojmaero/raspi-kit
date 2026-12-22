@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "packageRules": [
+    {
+      "description": "One pull request for all the Python packages.",
+      "matchDatasources": ["pypi"],
+      "groupName": "python packages"
+    }
+  ]
+}
