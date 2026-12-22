@@ -60,14 +60,14 @@ class FilesTest(unittest.TestCase):
         self.assertIn("Salt &amp; &lt;pepper&gt;</h2><p>60 lines</p>", text)
 
 
-# One finger on the element, moved by each [pixels down, milliseconds later], then lifted.
+# One finger on the element, moved by each [pixels down, milliseconds later], then lifted. Plain
+# events with what the sheet reads: WebKit on Linux can't make a TouchEvent.
 DRAG = """async ([selector, moves]) => {
   const target = document.querySelector(selector), box = target.getBoundingClientRect();
   const x = box.x + box.width / 2, y = box.y + 5, stopped = [];
-  const send = (type, down = 0) => {
-    const touch = new Touch({ identifier: 1, target, clientX: x, clientY: y + down });
-    const options = { bubbles: true, cancelable: true, changedTouches: [touch] };
-    const event = new TouchEvent(type, { ...options, touches: type === "touchend" ? [] : [touch] });
+  const send = (type, down) => {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    event.touches = type === "touchend" ? [] : [{ clientX: x, clientY: y + down }];
     target.dispatchEvent(event);
     if (type === "touchmove") stopped.push(event.defaultPrevented);
   };
