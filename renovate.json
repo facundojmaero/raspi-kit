@@ -7,6 +7,11 @@
       "description": "One pull request for all the Python packages.",
       "matchDatasources": ["pypi"],
       "groupName": "python packages"
+    },
+    {
+      "description": "The browser tests stay on the Python of the apps' image, python:3.13-slim.",
+      "matchDepNames": ["python"],
+      "enabled": false
     }
   ]
 }
