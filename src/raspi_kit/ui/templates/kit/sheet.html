@@ -1,0 +1,21 @@
+{# A sheet that slides up from the bottom. Inside go a .sheet-body, which scrolls, and a .sheet-foot
+   for what stays below it:
+
+     {% from "kit/sheet.html" import bottom_sheet %}
+     <button data-opens="filters">Filter</button>
+     {% call bottom_sheet("filters", "Filter") %}
+       <form class="sheet-body">...</form>
+     {% endcall %}
+
+   A script opens it with document.getElementById("filters").open(), and closes it with close(). #}
+{% macro bottom_sheet(id, title, subtitle="", close="Close") %}
+<bottom-sheet id="{{ id }}">
+  <dialog class="sheet" aria-labelledby="{{ id }}-title">
+    <header class="sheet-head">
+      <div><h2 id="{{ id }}-title" tabindex="-1" autofocus>{{ title }}</h2><p>{{ subtitle }}</p></div>
+      <button class="sheet-close" type="button" data-close aria-label="{{ close }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    {{ caller() }}
+  </dialog>
+</bottom-sheet>
+{% endmacro %}

@@ -1,3 +1,11 @@
-:root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+/* The eight colours that the shared pieces use. A theme sets the same names. */
+:root {
+  color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif;
+  --background: light-dark(#f6f8f5, #111614); --surface: light-dark(#fff, #1b2320);
+  --text: light-dark(#1d2d25, #e3ece6); --muted: light-dark(#51635a, #9db0a5);
+  --line: light-dark(#dbe5de, #2c3833); --pale: light-dark(#edf6ef, #1f2c27);
+  --accent: light-dark(#175d46, #7fd1a8); --accent-ink: light-dark(#fff, #0d1c15);
+}
+body { margin: 0; background: var(--background); color: var(--text); }
 main { max-width: 40rem; margin: auto; padding: 1rem; }
 input, button { font: inherit; }
