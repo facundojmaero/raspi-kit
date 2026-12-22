@@ -1,6 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "What each app extends: a pull request when raspi-kit has a new release. Dependabot keeps doing the rest.",
+  "description": [
+    "What each app extends: a pull request when raspi-kit has a new release. Dependabot keeps doing the rest.",
+    "Full mode: a Renovate that is installed on every repository only watches until a repository asks for more."
+  ],
+  "mode": "full",
   "enabledManagers": ["custom.regex"],
   "customManagers": [
     {

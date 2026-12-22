@@ -7,10 +7,10 @@ requires-python = ">=3.13"
 dynamic = ["version"]  # The release tag, see setup.py.
 # Exact versions: every app on the same release runs the same ones.
 dependencies = [
-    "fastapi==0.165.2",
+    "fastapi==0.168.1",
     "Jinja2==3.1.6",
     "python-multipart==0.0.34",
-    "uvicorn==0.56.0",
+    "uvicorn==0.57.0",
 ]
 
 [project.optional-dependencies]
