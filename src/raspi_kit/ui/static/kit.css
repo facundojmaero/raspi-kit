@@ -53,7 +53,7 @@ h2, .card-title { font-size: 1.05rem; line-height: 1.25; letter-spacing: -.01em;
 /* A row that opens in place: <details> with the row as its summary. The arrow turns. */
 summary.list-row::-webkit-details-marker { display: none; }
 details[open] > summary.list-row::after { rotate: 90deg; }
-.list details > :not(summary) { margin: 0; padding: 0 16px 14px; }
+.list details:not(.more) > :not(summary) { margin: 0; padding: 0 16px 14px; }
 
 /* Badge: only for the exception that must be noticed. */
 .badge.warn { --red: light-dark(#8a5a00, #f0c060); } /* Amber: look at it, nothing broke. */
