@@ -1,0 +1,9 @@
+# Install once with: pip install pre-commit && pre-commit install
+# CI runs the same hooks, so the ruff version is pinned only here.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format

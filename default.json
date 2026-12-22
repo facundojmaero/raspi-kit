@@ -1,0 +1,18 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "What each app extends: a pull request when raspi-kit has a new release. Dependabot keeps doing the rest.",
+  "enabledManagers": ["custom.regex"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Renovate doesn't read a pip requirement that is a plain archive address.",
+      "managerFilePatterns": ["/(^|/)requirements\\.txt$/"],
+      "matchStrings": [
+        "raspi-kit(\\[[^\\]]*\\])? @ https://github\\.com/(?<packageName>[^/]+/raspi-kit)/archive/refs/tags/(?<currentValue>v[\\d.]+)\\.tar\\.gz"
+      ],
+      "depNameTemplate": "raspi-kit",
+      "datasourceTemplate": "github-tags"
+    }
+  ],
+  "commitMessageTopic": "raspi-kit"
+}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Something went wrong</h1>
+<p>{{ message }}</p>
+{% if problems %}
+<ul>{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+{% endif %}
+<p><a href="/">Back home</a></p>
+{% endblock %}
