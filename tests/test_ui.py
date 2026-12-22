@@ -36,6 +36,26 @@ LOOKS = ("", "quiet", "danger", "quiet danger", "small", "wide")
 BUTTONS = """{% extends "base.html" %}{% block content %}{% for look in looks %}
 <button class="button {{ look }}">Go</button> <a class="button {{ look }}" href="/">Go</a>
 {% endfor %}<div class="card" hidden>Not yet</div>{% endblock %}"""
+PIECES = """{% extends "base.html" %}{% from "kit/info.html" import info %}{% block content %}
+<h1>Notes {% call info("average", "About the average") %}Only finished months.{% endcall %}</h1>
+<ul class="card list">
+  <li><a class="list-row" href="/"><span class="name">Opens</span><span class="detail">1 GB</span></a></li>
+  <li class="list-row"><span class="name">Stays</span><span class="badge">Failed</span></li>
+  <li><details><summary class="list-row"><span class="name">Unfolds</span></summary><p>Inside</p></details></li>
+</ul>
+<details class="more"><summary>Show more</summary><p>The rest</p></details>
+<div class="segmented">
+  <button aria-pressed="true">On</button><button aria-pressed="false">Off</button>
+  <a href="/" aria-current="page">On</a><a href="/">Off</a>
+  <label><input type="radio" name="x" checked>On</label><label><input type="radio" name="x">Off</label>
+</div>
+<div class="chips">
+  <button class="chip" aria-pressed="true">On</button><button class="chip">Off</button>
+  <label class="chip"><input type="checkbox" checked>On</label>
+  <label class="chip"><input type="checkbox">Off</label>
+</div>
+<label class="field">Day <input type="date"></label>
+<nav class="tabbar"><a href="/" aria-current="page">Notes</a></nav>{% endblock %}"""
 
 
 @router.get("/")
@@ -48,6 +68,11 @@ def page(request: Request, sheet: bool = True):
 def buttons(request: Request):
     page = templates.env.from_string(BUTTONS)
     return templates.TemplateResponse(request, page, {"looks": LOOKS})
+
+
+@router.get("/pieces")
+def pieces(request: Request):
+    return templates.TemplateResponse(request, templates.env.from_string(PIECES), {})
 
 
 app = create_app("Pieces", ROOT, templates, identity=lambda: (OWNER, None), private=[router])
@@ -159,6 +184,38 @@ class BrowserTest:
             self.assertEqual(heights, (44, 44, 44, 44, 36, 44))
             self.assertEqual(widths[-1], page.locator("main").evaluate("m => m.clientWidth - 32"))
             expect(page.get_by_text("Not yet")).to_be_hidden()
+
+    def test_lists_segments_and_show_more(self):
+        page = self.visit("/pieces")
+        arrows = "all => all.map(one => getComputedStyle(one, '::after').content.includes('›'))"
+        self.assertEqual(page.eval_on_selector_all(".list-row", arrows), [True, False, True])
+        page.get_by_text("Unfolds").tap()
+        expect(page.get_by_text("Inside")).to_be_visible()
+        fills = page.eval_on_selector_all(
+            ".segmented > *", "all => all.map(one => getComputedStyle(one).backgroundColor)"
+        )
+        self.assertEqual([fill != "rgba(0, 0, 0, 0)" for fill in fills], [True, False] * 3)
+        chips = page.eval_on_selector_all(
+            ".chip", "all => all.map(one => getComputedStyle(one).backgroundColor)"
+        )
+        self.assertEqual(chips[:2], chips[2:])
+        self.assertNotEqual(chips[0], chips[1])
+        self.assertEqual(page.locator(".chip").first.bounding_box()["height"], 44)
+        expect(page.get_by_text("The rest")).to_be_hidden()
+        page.get_by_text("Show more").tap()
+        expect(page.get_by_text("The rest")).to_be_visible()
+        expect(page.get_by_text("Show more")).to_be_hidden()
+        bar, height = page.locator(".tabbar").bounding_box(), page.viewport_size["height"]
+        self.assertEqual(bar["y"] + bar["height"], height)
+        expect(page.get_by_role("link", name="Settings")).to_have_attribute("href", "/ui/")
+
+    def test_an_info_button_opens_its_text(self):
+        page, text = self.visit("/pieces"), "Only finished months"
+        expect(page.get_by_text(text)).to_be_hidden()
+        page.get_by_role("button", name="About the average").tap()
+        expect(page.get_by_text(text)).to_be_visible()
+        page.touchscreen.tap(10, 10)
+        expect(page.get_by_text(text)).to_be_hidden()
 
     def test_the_cross_a_tap_outside_and_escape_close_it(self):
         page = self.opened()
