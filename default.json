@@ -18,5 +18,11 @@
       "datasourceTemplate": "github-tags"
     }
   ],
-  "commitMessageTopic": "raspi-kit"
+  "packageRules": [
+    {
+      "description": "Named in the title, also in a repository with other updates.",
+      "matchDepNames": ["raspi-kit"],
+      "commitMessageTopic": "raspi-kit"
+    }
+  ]
 }
