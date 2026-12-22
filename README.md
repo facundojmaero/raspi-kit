@@ -9,7 +9,7 @@ It is made for apps with one owner, [Tailscale Serve](https://tailscale.com/docs
 | `create_app` | Only the owner gets in. Forms must come from the app's own pages and have a size limit. Every answer carries the security headers. A mistake or a crash is a page with a way back. `/health` says the version. Nothing starts without an owner. |
 | `raspi_kit.db` | `Database` (one SQLite file with numbered SQL migrations), `Repository` and `UnitOfWork`, on SQLAlchemy. |
 | `raspi_kit.errors` | `InvalidInput`, `NotFound`, `Conflict` and `Unavailable`. Services raise them with a message for the person, and `create_app` turns them into pages. |
-| `kit/` templates | The [pieces of the screen](#the-pieces-of-the-screen). So far, a bottom sheet. |
+| `kit/` templates | The [pieces of the screen](#the-pieces-of-the-screen). So far: titles, cards, buttons and a bottom sheet. |
 | `raspi_kit.testing` | `Conventions`: tests that every app runs on itself, so it can't drift. |
 
 ## Use it
@@ -19,7 +19,7 @@ It is made for apps with one owner, [Tailscale Serve](https://tailscale.com/docs
 **One line in `requirements.txt`.** It brings FastAPI, Uvicorn, Jinja and SQLAlchemy in the versions the kit was tested with, so the app doesn't list them. The address is a plain archive: images need no git and no token. The kit isn't on PyPI, so never install it by name alone.
 
 ```
-raspi-kit[db,test] @ https://github.com/facundojmaero/raspi-kit/archive/refs/tags/v1.1.0.tar.gz
+raspi-kit[db,test] @ https://github.com/facundojmaero/raspi-kit/archive/refs/tags/v1.2.0.tar.gz
 ```
 
 **A `templates/error.html`.** It gets `status`, `message` and `problems` (the fields of a form that didn't pass).
@@ -43,13 +43,26 @@ class ConventionsTest(Conventions, unittest.TestCase):
 
 ## The pieces of the screen
 
-Parts of a page that look and act the same in every app: a template, its style and its script. A page needs one line in its `<head>`, before the app's own stylesheet, which can then change a piece:
+Parts of a page that look and act the same in every app. A page needs one line in its `<head>`, before the app's own stylesheet, which can then change a piece:
 
 ```jinja
 {% include "kit/head.html" %}
 ```
 
-The pieces wear the app's colours. It sets these eight: `--background`, `--surface`, `--text`, `--muted`, `--line`, `--accent`, `--accent-ink` and `--pale`.
+The pieces wear the app's colours. It sets these eight: `--background`, `--surface`, `--text`, `--muted`, `--line`, `--accent`, `--accent-ink` and `--pale`. It can also name its red, `--danger`.
+
+**Titles.** An `h1` names the page and an `h2` a card or a part of the page, with no class. `card-title` gives that look to something else, such as a field's label. The space around them is the app's.
+
+**Card.** `<section class="card">`, or any other element.
+
+**Button.** `<button class="button">`, or a link with that class. Alone it is the main thing to do on the page. Add to it:
+
+| Class | For |
+| --- | --- |
+| `quiet` | Everything else |
+| `danger` | What deletes |
+| `quiet danger` | What asks before it deletes, or is easy to undo |
+| `small`, `wide` | Its size |
 
 **Bottom sheet.** It slides up over the page. Its cross, a tap outside it, Escape and a pull down close it, and so does any button inside with `data-close`.
 

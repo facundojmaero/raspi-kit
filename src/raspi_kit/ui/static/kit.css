@@ -1,6 +1,37 @@
 /* The pieces that every app shares. The colours are the app's: the eight names that its theme
    sets, such as --surface, --text and --accent. */
 
+[hidden] { display: none !important; } /* Also a piece that says how it is displayed. */
+
+/* Titles: an h1 names the page, an h2 a card or a part of the page. The space around them is the
+   app's. .card-title is for what looks like one and isn't, such as a field's label. */
+h1, h2, .card-title { margin: 0; font-weight: 700; }
+h1 { font-size: 1.8rem; line-height: 1.2; letter-spacing: -.02em; }
+h2, .card-title { font-size: 1.05rem; line-height: 1.25; letter-spacing: -.01em; }
+
+.card {
+  display: block; box-sizing: border-box; margin: 0; padding: 16px;
+  border: 1px solid var(--line); border-radius: 16px;
+  background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 16px rgb(0 0 0 / 4%);
+}
+
+/* Button, or a link that looks like one. A plain one is the main thing to do on the page. */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  box-sizing: border-box; min-height: 44px; margin: 0; padding: 0 18px;
+  border: 1px solid transparent; border-radius: 12px;
+  background: var(--accent); color: var(--accent-ink);
+  font: inherit; font-weight: 650; text-align: center; text-decoration: none; cursor: pointer;
+  --red: var(--danger, light-dark(#b4432f, #f08a75)); /* An app can name its own red. */
+}
+.button.quiet { border-color: var(--line); background: var(--pale); color: var(--accent); }
+.button.danger { background: var(--red); color: var(--surface); } /* It deletes. */
+.button.quiet.danger { background: var(--pale); color: var(--red); } /* It asks first, or is easy to undo. */
+.button.small { min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: .9rem; }
+.button.wide { width: 100%; }
+.button:active { opacity: .6; }
+.button:disabled { opacity: .5; cursor: default; }
+
 /* Bottom sheet: it slides up over a dimmed page, which stays put behind it. */
 body:has(dialog[open]) { overflow: hidden; } /* Not enough on iOS: see the drags in kit.js. */
 .sheet {

@@ -9,3 +9,6 @@
 body { margin: 0; background: var(--background); color: var(--text); }
 main { max-width: 40rem; margin: auto; padding: 1rem; }
 input, button { font: inherit; }
+h1 { margin: .5rem 0 1rem; }
+.card { margin-top: 12px; }
+.card form { margin-top: 12px; }

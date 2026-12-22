@@ -32,12 +32,22 @@ SHEET = """{% from "kit/sheet.html" import bottom_sheet %}
 PAGE = """{% extends "base.html" %}{% block content %}
 <button data-opens="list">Open</button><div style="height: 3000px">A long page</div>
 {% endblock %}"""
+LOOKS = ("", "quiet", "danger", "quiet danger", "small", "wide")
+BUTTONS = """{% extends "base.html" %}{% block content %}{% for look in looks %}
+<button class="button {{ look }}">Go</button> <a class="button {{ look }}" href="/">Go</a>
+{% endfor %}<div class="card" hidden>Not yet</div>{% endblock %}"""
 
 
 @router.get("/")
 def page(request: Request, sheet: bool = True):
     text = PAGE.replace("{% endblock %}", (SHEET if sheet else "") + "{% endblock %}")
     return templates.TemplateResponse(request, templates.env.from_string(text), {})
+
+
+@router.get("/buttons")
+def buttons(request: Request):
+    page = templates.env.from_string(BUTTONS)
+    return templates.TemplateResponse(request, page, {"looks": LOOKS})
 
 
 app = create_app("Pieces", ROOT, templates, identity=lambda: (OWNER, None), private=[router])
@@ -81,7 +91,7 @@ DRAG = """async ([selector, moves]) => {
 }"""
 
 
-class SheetTest:
+class BrowserTest:
     """The same tests in each browser. WebKit is the one closest to the iPhone's Safari."""
 
     kind = ""
@@ -105,12 +115,13 @@ class SheetTest:
         cls.browser = getattr(playwright, cls.kind).launch(executable_path=path)
         cls.addClassCleanup(cls.browser.close)
 
-    def visit(self, path="/", motion="reduce"):
+    def visit(self, path="/", motion="reduce", scheme="light"):
         context = self.browser.new_context(
             extra_http_headers={"Tailscale-User-Login": OWNER},
             viewport={"width": 390, "height": 664},
             has_touch=True,
             reduced_motion=motion,
+            color_scheme=scheme,
         )
         self.addCleanup(context.close)
         page = context.new_page()
@@ -130,6 +141,24 @@ class SheetTest:
 
     def place(self, page):
         return page.eval_on_selector(".sheet", "sheet => sheet.style.translate")
+
+    def test_a_button_and_a_link_look_the_same_and_each_look_is_its_own(self):
+        for scheme in ("light", "dark"):
+            page = self.visit("/buttons", scheme=scheme)
+            seen = page.eval_on_selector_all(
+                ".button",
+                """all => all.map(one => {
+                  const { backgroundColor, color } = getComputedStyle(one);
+                  return [backgroundColor, color, one.offsetHeight, one.offsetWidth];
+                })""",
+            )
+            self.assertEqual(seen[::2], seen[1::2])
+            fills, inks, heights, widths = zip(*seen[::2], strict=True)
+            self.assertEqual(len(set(zip(fills, inks, strict=True))), 4)
+            self.assertNotIn("rgba(0, 0, 0, 0)", fills)  # Red too: this app doesn't name one.
+            self.assertEqual(heights, (44, 44, 44, 44, 36, 44))
+            self.assertEqual(widths[-1], page.locator("main").evaluate("m => m.clientWidth - 32"))
+            expect(page.get_by_text("Not yet")).to_be_hidden()
 
     def test_the_cross_a_tap_outside_and_escape_close_it(self):
         page = self.opened()
@@ -203,10 +232,10 @@ class SheetTest:
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright is not installed")
-class ChromiumTest(SheetTest, unittest.TestCase):
+class ChromiumTest(BrowserTest, unittest.TestCase):
     kind = "chromium"
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright is not installed")
-class WebKitTest(SheetTest, unittest.TestCase):
+class WebKitTest(BrowserTest, unittest.TestCase):
     kind = "webkit"
