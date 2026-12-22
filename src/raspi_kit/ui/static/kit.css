@@ -17,6 +17,7 @@ body:has(dialog[open]) { overflow: hidden; } /* Not enough on iOS: see the drags
 /* The handle: pull it down to close the sheet. */
 .sheet::before { content: ""; flex: none; width: 36px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--muted); opacity: .45; }
 .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 16px 8px; }
+.sheet-head > div { align-self: center; } /* One line stands level with the cross. */
 .sheet-head h2 { margin: 0; font-size: 1.15rem; line-height: 1.2; letter-spacing: -.02em; outline: none; }
 .sheet-head p { margin: 2px 0 0; color: var(--muted); }
 .sheet-head p:empty { display: none; }
