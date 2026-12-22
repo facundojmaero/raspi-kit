@@ -45,7 +45,8 @@ h2, .card-title { font-size: 1.05rem; line-height: 1.25; letter-spacing: -.01em;
   border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none;
 }
 .list-row .name { flex: 1; min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
-.list-row .name small { display: block; color: var(--muted); font-size: .9rem; font-weight: 400; }
+.list-row .name small:not(.fact-row) { display: block; }
+.list-row .name small { color: var(--muted); font-size: .9rem; font-weight: 400; }
 .list-row .detail { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
 :is(a, button, summary).list-row { cursor: pointer; }
 :is(a, button, summary).list-row::after { content: "›" / ""; color: var(--muted); font-size: 1.4rem; line-height: 1; }

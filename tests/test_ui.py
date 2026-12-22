@@ -39,7 +39,9 @@ BUTTONS = """{% extends "base.html" %}{% block content %}{% for look in looks %}
 PIECES = """{% extends "base.html" %}{% from "kit/info.html" import info %}{% block content %}
 <h1>Notes {% call info("average", "About the average") %}Only finished months.{% endcall %}</h1>
 <ul class="card list">
-  <li><a class="list-row" href="/"><span class="name">Opens</span><span class="detail">1 GB</span></a></li>
+  <li><a class="list-row" href="/"><span class="name">Opens
+    <small class="fact-row"><span>A</span><span>B</span></small></span>
+    <span class="detail">1 GB</span></a></li>
   <li class="list-row"><span class="name">Stays</span><span class="badge">Failed</span></li>
   <li><details><summary class="list-row"><span class="name">Unfolds</span></summary><p>Inside</p></details></li>
 </ul>
@@ -189,6 +191,8 @@ class BrowserTest:
         page = self.visit("/pieces")
         arrows = "all => all.map(one => getComputedStyle(one, '::after').content.includes('›'))"
         self.assertEqual(page.eval_on_selector_all(".list-row", arrows), [True, False, True])
+        gap = "row => row.children[1].offsetLeft - row.children[0].offsetLeft"
+        self.assertGreater(page.eval_on_selector(".fact-row", gap), 14)
         page.get_by_text("Unfolds").tap()
         expect(page.get_by_text("Inside")).to_be_visible()
         fills = page.eval_on_selector_all(
