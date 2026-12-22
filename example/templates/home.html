@@ -2,21 +2,19 @@
 {% from "kit/sheet.html" import bottom_sheet %}
 {% block content %}
 <h1>Notes</h1>
-<button data-opens="new-note" aria-haspopup="dialog">New note</button>
+<button class="button" data-opens="new-note" aria-haspopup="dialog">New note</button>
 {% call bottom_sheet("new-note", "New note") %}
 <form class="sheet-body" method="post" action="/notes">
   <label>Text <input name="text" required></label>
-  <button>Add</button>
+  <button class="button wide">Add</button>
 </form>
 {% endcall %}
-<ul>
-  {% for note in notes %}
-  <li>
-    {{ note.text }}
-    <form method="post" action="/notes/{{ note.id }}/delete"><button>Delete</button></form>
-  </li>
-  {% else %}
-  <li>Nothing yet.</li>
-  {% endfor %}
-</ul>
+{% for note in notes %}
+<section class="card">
+  <h2>{{ note.text }}</h2>
+  <form method="post" action="/notes/{{ note.id }}/delete"><button class="button danger small">Delete</button></form>
+</section>
+{% else %}
+<p>Nothing yet.</p>
+{% endfor %}
 {% endblock %}
