@@ -19,7 +19,7 @@ It is made for apps with one owner, [Tailscale Serve](https://tailscale.com/docs
 **One line in `requirements.txt`.** It brings FastAPI, Uvicorn, Jinja and SQLAlchemy in the versions the kit was tested with, so the app doesn't list them. The address is a plain archive: images need no git and no token. The kit isn't on PyPI, so never install it by name alone.
 
 ```
-raspi-kit[db,test] @ https://github.com/facundojmaero/raspi-kit/archive/refs/tags/v1.3.0.tar.gz
+raspi-kit[db,test] @ https://github.com/facundojmaero/raspi-kit/archive/refs/tags/v1.3.1.tar.gz
 ```
 
 **A `templates/error.html`.** It gets `status`, `message` and `problems` (the fields of a form that didn't pass).
